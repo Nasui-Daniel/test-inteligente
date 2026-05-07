@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test: Teoria Inteligențelor Multiple</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --bg: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text: #1F2937;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        h1 {
+            text-align: center;
+            color: var(--primary);
+        }
+        .intro-text {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #4B5563;
+        }
+        .question-card {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            background-color: #F9FAFB;
+        }
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .options-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .option-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.85em;
+            text-align: center;
+            flex: 1;
+        }
+        .option-label input {
+            margin-bottom: 8px;
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+        .scale-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #6B7280;
+            margin-bottom: 10px;
+            padding: 0 10px;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #4338CA;
+        }
+        #results {
+            display: none;
+        }
+        .result-bar-container {
+            margin-bottom: 20px;
+        }
+        .result-title {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .bar-bg {
+            width: 100%;
+            background-color: #E5E7EB;
+            border-radius: 999px;
+            height: 24px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            background-color: var(--primary);
+            border-radius: 999px;
+            transition: width 1s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        @media (max-width: 600px) {
+            .options-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .option-label {
+                flex-direction: row;
+                justify-content: flex-start;
+                padding: 10px;
+                background: white;
+                border: 1px solid #E5E7EB;
+                border-radius: 6px;
+                margin-bottom: 5px;
+            }
+            .option-label input {
+                margin-bottom: 0;
+                margin-right: 15px;
+            }
+            .scale-text { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-section">
+        <h1>Profilul Inteligențelor Multiple</h1>
+        <p class="intro-text">Răspunde la cele 45 de afirmații de mai jos, acordând o notă de la 1 la 5 pentru cât de mult te regăsești în ele.<br> (1 = Deloc, 5 = În totalitate)</p>
+        
+        <form id="quiz-form">
+            <div id="questions-container"></div>
+            <button type="submit">Calculează Rezultatele</button>
+        </form>
+    </div>
+
+    <div id="results">
+        <h1>Rezultatele Tale</h1>
+        <p class="intro-text">Iată profilul tău de inteligențe, bazat pe teoria lui Howard Gardner. Scorul maxim pentru fiecare categorie este 25.</p>
+        <div id="results-container"></div>
+        <button onclick="location.reload()" style="margin-top: 30px; background-color: #4B5563;">Reia Testul</button>
+    </div>
+</div>
+
+<script>
+    // Baza de date cu cele 45 de intrebari
+    const rawQuestions = [
+        // Lingvistica
+        { id: 1, text: "Îmi exprim ideile cu ușurință în scris (eseuri, mesaje, articole).", cat: "Lingvistică" },
+        { id: 2, text: "Citesc din plăcere în timpul liber.", cat: "Lingvistică" },
+        { id: 3, text: "Rețin cu ușurință citate, poezii sau versurile melodiilor.", cat: "Lingvistică" },
+        { id: 4, text: "Mă bucur de jocurile de cuvinte (integrame, Scrabble, ghicitori).", cat: "Lingvistică" },
+        { id: 5, text: "Pot explica concepte complicate altor persoane într-un mod clar.", cat: "Lingvistică" },
+        // Logico-Matematica
+        { id: 6, text: "Rezolv cu ușurință calcule matematice în minte.", cat: "Logico-Matematică" },
+        { id: 7, text: "Sunt pasionat de puzzle-uri logice, șah sau jocuri de strategie.", cat: "Logico-Matematică" },
+        { id: 8, text: "Caut mereu tipare, cauze și relații logice între evenimente.", cat: "Logico-Matematică" },
+        { id: 9, text: "Gândesc abstract și îmi place să analizez problemele pas cu pas.", cat: "Logico-Matematică" },
+        { id: 10, text: "Mă simt confortabil lucrând cu numere, grafice sau coduri de programare.", cat: "Logico-Matematică" },
+        // Spatiala-Vizuala
+        { id: 11, text: "Mă orientez ușor folosind hărți sau planuri.", cat: "Spațial-Vizuală" },
+        { id: 12, text: "Îmi place să desenez, să pictez sau să creez designuri vizuale.", cat: "Spațial-Vizuală" },
+        { id: 13, text: "Îmi pot imagina ușor cum ar arăta un obiect 3D privit din alte unghiuri.", cat: "Spațial-Vizuală" },
+        { id: 14, text: "Am o memorie vizuală foarte bună pentru fețe și locuri.", cat: "Spațial-Vizuală" },
+        { id: 15, text: "Acord o mare atenție culorilor, formelor și esteticii vizuale.", cat: "Spațial-Vizuală" },
+        // Corporal-Kinestezica
+        { id: 16, text: "Învăț cel mai bine făcând lucruri practic, nu doar citind despre ele.", cat: "Corporal-Kinestezică" },
+        { id: 17, text: "Sunt îndemânatic și îmi place să construiesc sau să repar lucruri.", cat: "Corporal-Kinestezică" },
+        { id: 18, text: "Practic sporturi și am o coordonare fizică foarte bună.", cat: "Corporal-Kinestezică" },
+        { id: 19, text: "Folosesc mult limbajul corpului și gesturile când vorbesc.", cat: "Corporal-Kinestezică" },
+        { id: 20, text: "Îmi este greu să stau nemișcat perioade lungi de timp.", cat: "Corporal-Kinestezică" },
+        // Muzicala
+        { id: 21, text: "Îmi dau seama imediat dacă o melodie este falsă sau descentrată.", cat: "Muzicală" },
+        { id: 22, text: "Bat adesea ritmul cu piciorul sau cu degetele pe masă fără să îmi dau seama.", cat: "Muzicală" },
+        { id: 23, text: "Cânt la un instrument muzical sau îmi place mult să cânt vocal.", cat: "Muzicală" },
+        { id: 24, text: "Muzica mă ajută să mă concentrez când învăț sau lucrez.", cat: "Muzicală" },
+        { id: 25, text: "Rețin informații mai ușor dacă le asociez cu o linie melodică.", cat: "Muzicală" },
+        // Interpersonala
+        { id: 26, text: "Îmi dau seama ușor de starea de spirit și sentimentele celor din jur.", cat: "Interpersonală" },
+        { id: 27, text: "Prefer să lucrez în echipă decât de unul singur.", cat: "Interpersonală" },
+        { id: 28, text: "Prietenii vin adesea la mine pentru sfaturi sau alinare.", cat: "Interpersonală" },
+        { id: 29, text: "Îmi este ușor să inițiez conversații și să cunosc oameni noi.", cat: "Interpersonală" },
+        { id: 30, text: "Reușesc adesea să mediez conflictele dintre alte persoane.", cat: "Interpersonală" },
+        // Intrapersonala
+        { id: 31, text: "Sunt foarte conștient de propriile mele emoții și de motivele din spatele lor.", cat: "Intrapersonală" },
+        { id: 32, text: "Am obiective personale clare și știu ce vreau de la viață.", cat: "Intrapersonală" },
+        { id: 33, text: "Am nevoie de timp petrecut singur pentru a mă reîncărca.", cat: "Intrapersonală" },
+        { id: 34, text: "Îmi cunosc foarte bine atât punctele forte, cât și slăbiciunile.", cat: "Intrapersonală" },
+        { id: 35, text: "Învăț din propriile greșeli prin auto-reflecție profundă.", cat: "Intrapersonală" },
+        // Naturalista
+        { id: 36, text: "Iubesc să petrec timpul în natură (drumeții, camping).", cat: "Naturalistă" },
+        { id: 37, text: "Pot recunoaște și clasifica ușor diferite tipuri de plante, animale sau roci.", cat: "Naturalistă" },
+        { id: 38, text: "Sunt preocupat de protejarea mediului înconjurător și ecologie.", cat: "Naturalistă" },
+        { id: 39, text: "Îmi place să am grijă de animale de companie sau de plante.", cat: "Naturalistă" },
+        { id: 40, text: "Sunt atent la schimbările vremii și la ecosistemul din jurul meu.", cat: "Naturalistă" },
+        // Existentiala
+        { id: 41, text: "Mă fascinează întrebările profunde despre sensul vieții și al universului.", cat: "Existențială" },
+        { id: 42, text: "Citesc sau mă gândesc des la concepte filozofice sau religioase.", cat: "Existențială" },
+        { id: 43, text: "Încerc să văd mereu imaginea de ansamblu a existenței umane.", cat: "Existențială" },
+        { id: 44, text: "Sunt interesat de originile omenirii și de destinul nostru.", cat: "Existențială" },
+        { id: 45, text: "Mă întreb adesea care este rolul meu unic în această lume.", cat: "Existențială" }
+    ];
+
+    // Functie de amestecare (Fisher-Yates)
+    function shuffle(array) {
+        let currentIndex = array.length, randomIndex;
+        while (currentIndex !== 0) {
+            randomIndex = Math.floor(Math.random() * currentIndex);
+            currentIndex--;
+            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+        return array;
+    }
+
+    // Amestecam intrebarile la incarcarea paginii
+    const questions = shuffle([...rawQuestions]);
+    const container = document.getElementById('questions-container');
+
+    // Generam HTML pentru intrebari
+    questions.forEach((q, index) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question-card';
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q.text}</div>
+            <div class="scale-text">
+                <span>1 - Deloc</span>
+                <span>2 - Puțin</span>
+                <span>3 - Neutru</span>
+                <span>4 - Mult</span>
+                <span>5 - Total</span>
+            </div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q${q.id}" value="1" required><span>1</span></label>
+                <label class="option-label"><input type="radio" name="q${q.id}" value="2"><span>2</span></label>
+                <label class="option-label"><input type="radio" name="q${q.id}" value="3"><span>3</span></label>
+                <label class="option-label"><input type="radio" name="q${q.id}" value="4"><span>4</span></label>
+                <label class="option-label"><input type="radio" name="q${q.id}" value="5"><span>5</span></label>
+            </div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    // Gestionarea formularului
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // Obiect pentru a stoca scorurile (5 intrebari pe categorie x max 5 puncte = max 25 puncte)
+        const scores = {
+            "Lingvistică": 0,
+            "Logico-Matematică": 0,
+            "Spațial-Vizuală": 0,
+            "Corporal-Kinestezică": 0,
+            "Muzicală": 0,
+            "Interpersonală": 0,
+            "Intrapersonală": 0,
+            "Naturalistă": 0,
+            "Existențială": 0
+        };
+
+        // Calculam scorurile
+        questions.forEach(q => {
+            const selectedValue = document.querySelector(`input[name="q${q.id}"]:checked`).value;
+            scores[q.cat] += parseInt(selectedValue);
+        });
+
+        // Sortam categoriile in functie de scor (descrescator)
+        const sortedScores = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+
+        // Afisam rezultatele
+        document.getElementById('quiz-section').style.display = 'none';
+        document.getElementById('results').style.display = 'block';
+        window.scrollTo(0, 0);
+
+        const resultsContainer = document.getElementById('results-container');
+        resultsContainer.innerHTML = ''; // Curatam containerul
+
+        sortedScores.forEach(item => {
+            const cat = item[0];
+            const score = item[1];
+            const percentage = (score / 25) * 100;
+
+            const resDiv = document.createElement('div');
+            resDiv.className = 'result-bar-container';
+            resDiv.innerHTML = `
+                <div class="result-title">
+                    <span>${cat}</span>
+                    <span>${score} / 25</span>
+                </div>
+                <div class="bar-bg">
+                    <div class="bar-fill" style="width: 0%;" data-target="${percentage}%">${percentage}%</div>
+                </div>
+            `;
+            resultsContainer.appendChild(resDiv);
+        });
+
+        // Animatie pentru bare grafice
+        setTimeout(() => {
+            document.querySelectorAll('.bar-fill').forEach(bar => {
+                bar.style.width = bar.getAttribute('data-target');
+            });
+        }, 100);
+    });
+</script>
+
+</body>
+</html>
