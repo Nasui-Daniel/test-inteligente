@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Orientare în Carieră (Modelul Holland)</title>
+    <style>
+        :root {
+            --primary: #059669;
+            --bg: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text: #1F2937;
+            --border: #E5E7EB;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        h1 {
+            text-align: center;
+            color: var(--primary);
+        }
+        .intro-text {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #4B5563;
+        }
+        .question-card {
+            margin-bottom: 20px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: #F9FAFB;
+        }
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .options-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .option-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.85em;
+            text-align: center;
+            flex: 1;
+        }
+        .option-label input {
+            margin-bottom: 8px;
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+        .scale-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #6B7280;
+            margin-bottom: 10px;
+            padding: 0 10px;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #047857;
+        }
+        #results {
+            display: none;
+        }
+        .holland-code {
+            text-align: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+            letter-spacing: 5px;
+        }
+        .result-bar-container {
+            margin-bottom: 20px;
+        }
+        .result-title {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .bar-bg {
+            width: 100%;
+            background-color: var(--border);
+            border-radius: 999px;
+            height: 24px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            background-color: var(--primary);
+            border-radius: 999px;
+            transition: width 1s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .occupations-list {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #ECFDF5;
+            border-left: 5px solid var(--primary);
+            border-radius: 4px;
+        }
+        .occupations-list h3 {
+            margin-top: 0;
+            color: #065F46;
+        }
+        .job-category {
+            margin-bottom: 15px;
+        }
+        .job-category h4 {
+            margin-bottom: 5px;
+            color: #1F2937;
+        }
+        @media (max-width: 600px) {
+            .options-container { flex-direction: column; align-items: stretch; }
+            .option-label {
+                flex-direction: row; justify-content: flex-start;
+                padding: 10px; background: white; border: 1px solid var(--border);
+                border-radius: 6px; margin-bottom: 5px;
+            }
+            .option-label input { margin-bottom: 0; margin-right: 15px; }
+            .scale-text { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-section">
+        <h1>Test de Orientare Profesională (Holland)</h1>
+        <p class="intro-text">Evaluează cele 120 de activități de mai jos, acordând o notă de la 1 la 5 în funcție de cât de mult îți place sau te atrage ideea de a face acel lucru.<br> (1 = Nu îmi place deloc, 5 = Îmi place foarte mult)</p>
+        
+        <form id="quiz-form">
+            <div id="questions-container"></div>
+            <button type="submit">Află Profilul și Meseriile</button>
+        </form>
+    </div>
+
+    <div id="results">
+        <h1>Rezultatele Tale</h1>
+        <p class="intro-text">Conform teoriei lui John Holland, oamenii și mediile de lucru pot fi clasificate în 6 tipologii (RIASEC). Iată compatibilitatea ta cu fiecare domeniu (punctaj maxim 100):</p>
+        
+        <div class="holland-code" id="holland-code-display"></div>
+        <p style="text-align:center; font-style:italic; margin-bottom: 30px;">(Acesta este Codul tău Holland - primele 3 arii de interes)</p>
+
+        <div id="results-container"></div>
+
+        <div class="occupations-list" id="occupations-container"></div>
+
+        <button onclick="location.reload()" style="margin-top: 30px; background-color: #4B5563;">Reia Testul</button>
+    </div>
+</div>
+
+<script>
+    const hollandData = {
+        "R": {
+            name: "Realist (R)",
+            jobs: "Inginer mecanic, Arhitect peisagist, Tehnician IT, Pilot, Ofițer de poliție / Armată, Mecanic auto, Pădurar, Electrician, Inginer constructor, Kinetoterapeut."
+        },
+        "I": {
+            name: "Investigativ (I)",
+            jobs: "Programator / Software Developer, Medic, Cercetător științific, Psiholog clinician, Farmacist, Analist de date, Inginer chimist, Astronom, Detectiv, Profesor universitar."
+        },
+        "A": {
+            name: "Artistic (A)",
+            jobs: "Designer grafic, Arhitect, Scriitor / Jurnalist, Actor / Regizor, Muzician, Designer de interior, Creator de conținut / Vlogger, Specialist PR, Animator 3D, Fotograf."
+        },
+        "S": {
+            name: "Social (S)",
+            jobs: "Profesor / Învățător, Asistent social, Consilier școlar, Asistent medical, Specialist resurse umane (HR), Psihoterapeut, Ghid turistic, Antrenor personal, Logoped."
+        },
+        "E": {
+            name: "Întreprinzător (E)",
+            jobs: "Antreprenor, Manager de proiect, Specialist Marketing, Agent de vânzări imobiliare, Avocat, Specialist relații publice, Director financiar, Politician, Event Planner."
+        },
+        "C": {
+            name: "Convențional (C)",
+            jobs: "Contabil, Analist financiar, Specialist baze de date, Auditor, Secretar executiv, Administrator de rețea, Funcționar bancar, Revizor acte, Logistician, Controlor de trafic."
+        }
+    };
+
+    // 120 de intrebari impartite in mod egal (20 per categorie)
+    const rawQuestions = [
+        // Realist (R) - 20 intrebari
+        { id: 1, cat: "R", text: "Să asamblez, să repar sau să demontez echipamente electronice." },
+        { id: 2, cat: "R", text: "Să lucrez în aer liber (ex. agricultură, silvicultură, geografie)." },
+        { id: 3, cat: "R", text: "Să conduc utilaje grele sau autovehicule profesionale." },
+        { id: 4, cat: "R", text: "Să repar motorul unei mașini sau al unei motociclete." },
+        { id: 5, cat: "R", text: "Să folosesc scule și unelte (bormașină, ferăstrău, șurubelniță) pentru proiecte DIY." },
+        { id: 6, cat: "R", text: "Să instalez sau să configurez rețele de cabluri și echipamente." },
+        { id: 7, cat: "R", text: "Să particip la activități fizice intense sau sporturi de performanță." },
+        { id: 8, cat: "R", text: "Să construiesc obiecte din lemn, metal sau alte materiale." },
+        { id: 9, cat: "R", text: "Să urmez cursuri de supraviețuire sau orientare în natură." },
+        { id: 10, cat: "R", text: "Să remediez o defecțiune la instalația sanitară sau electrică din casă." },
+        { id: 11, cat: "R", text: "Să lucrez într-un mediu în care folosesc forța fizică și coordonarea." },
+        { id: 12, cat: "R", text: "Să operez echipamente tehnologice sau industriale complexe." },
+        { id: 13, cat: "R", text: "Să restaurez obiecte vechi sau mobilă." },
+        { id: 14, cat: "R", text: "Să învăț cum funcționează un mecanism deblocându-l manual." },
+        { id: 15, cat: "R", text: "Să îngrijesc animale în ferme sau rezervații naturale." },
+        { id: 16, cat: "R", text: "Să practic meserii care necesită protecție și reguli de siguranță (ex. pompier, polițist)." },
+        { id: 17, cat: "R", text: "Să văd imediat rezultatul palpabil al muncii mele fizice." },
+        { id: 18, cat: "R", text: "Să folosesc imprimante 3D sau aparatură tehnologică pentru a fabrica obiecte." },
+        { id: 19, cat: "R", text: "Să particip la drumeții montane și să instalez echipamente de campare." },
+        { id: 20, cat: "R", text: "Să citesc reviste de specialitate despre mașini, construcții sau utilaje." },
+
+        // Investigativ (I) - 20 intrebari
+        { id: 21, cat: "I", text: "Să citesc articole științifice sau reviste de descoperiri." },
+        { id: 22, cat: "I", text: "Să rezolv probleme complexe de matematică sau fizică." },
+        { id: 23, cat: "I", text: "Să efectuez experimente chimice sau biologice în laborator." },
+        { id: 24, cat: "I", text: "Să studiez corpul uman, anatomia și biologia celulară." },
+        { id: 25, cat: "I", text: "Să scriu sau să analizez cod sursă / programare software." },
+        { id: 26, cat: "I", text: "Să analizez seturi mari de date pentru a găsi tipare (statistici)." },
+        { id: 27, cat: "I", text: "Să documentez fenomene astronomice sau geologice." },
+        { id: 28, cat: "I", text: "Să dezleg enigme logice sau puzzle-uri de inteligență." },
+        { id: 29, cat: "I", text: "Să fac muncă de cercetare pentru a descoperi un tratament medical." },
+        { id: 30, cat: "I", text: "Să înțeleg cauzele din spatele unor evenimente istorice sau sociale." },
+        { id: 31, cat: "I", text: "Să petrec ore întregi căutând răspunsul exact la o întrebare tehnică." },
+        { id: 32, cat: "I", text: "Să folosesc instrumente de precizie (microscop, telescop, aparatură de măsură)." },
+        { id: 33, cat: "I", text: "Să critic sau să evaluez teorii științifice existente." },
+        { id: 34, cat: "I", text: "Să învăț lucruri noi din pură curiozitate intelectuală." },
+        { id: 35, cat: "I", text: "Să observ comportamentul animalelor sau al oamenilor pentru a trage concluzii științifice." },
+        { id: 36, cat: "I", text: "Să proiectez algoritmi pentru inteligența artificială." },
+        { id: 37, cat: "I", text: "Să prefer logica și argumentele obiective în detrimentul emoțiilor." },
+        { id: 38, cat: "I", text: "Să folosesc chimia pentru a înțelege cum reacționează diverse substanțe." },
+        { id: 39, cat: "I", text: "Să studiez fenomenele fizice și să le demonstrez prin calcule." },
+        { id: 40, cat: "I", text: "Să citesc cărți despre descoperirile științifice și viața inventatorilor." },
+
+        // Artistic (A) - 20 intrebari
+        { id: 41, cat: "A", text: "Să pictez, să desenez sau să fac schițe vizuale." },
+        { id: 42, cat: "A", text: "Să scriu poezii, scenarii de film, romane sau articole de blog." },
+        { id: 43, cat: "A", text: "Să cânt la un instrument muzical sau să compun muzică." },
+        { id: 44, cat: "A", text: "Să joc într-o piesă de teatru sau să regizez un spectacol." },
+        { id: 45, cat: "A", text: "Să creez designul grafic pentru site-uri, postere sau reclame." },
+        { id: 46, cat: "A", text: "Să fac fotografii artistice și să le editez profesional." },
+        { id: 47, cat: "A", text: "Să îmi exprim ideile și emoțiile prin modă sau design vestimentar." },
+        { id: 48, cat: "A", text: "Să amenajez sau să decorez spații interioare." },
+        { id: 49, cat: "A", text: "Să inventez concepte noi, ignorând regulile convenționale." },
+        { id: 50, cat: "A", text: "Să analizez critic opere de artă, filme sau literatură." },
+        { id: 51, cat: "A", text: "Să dansez sau să creez coregrafii." },
+        { id: 52, cat: "A", text: "Să lucrez într-un mediu de lucru complet flexibil și neconvențional." },
+        { id: 53, cat: "A", text: "Să comunic mesaje profunde exclusiv prin artă vizuală sau sunet." },
+        { id: 54, cat: "A", text: "Să citesc și să studiez istoria artei sau a literaturii." },
+        { id: 55, cat: "A", text: "Să improvizez situații în loc să urmez un plan strict." },
+        { id: 56, cat: "A", text: "Să modelez obiecte din lut, ceramică sau sculptură." },
+        { id: 57, cat: "A", text: "Să mă asigur că tot ce creez are o estetică impecabilă." },
+        { id: 58, cat: "A", text: "Să compun versuri pentru melodii sau piese muzicale." },
+        { id: 59, cat: "A", text: "Să îmi creez propriul stil vestimentar original și diferit de al celorlalți." },
+        { id: 60, cat: "A", text: "Să vizitez expoziții de artă, galerii sau muzee." },
+
+        // Social (S) - 20 intrebari
+        { id: 61, cat: "S", text: "Să explic concepte dificile pentru a-i ajuta pe alții să învețe." },
+        { id: 62, cat: "S", text: "Să ofer suport emoțional și consiliere persoanelor aflate în dificultate." },
+        { id: 63, cat: "S", text: "Să particip la acțiuni de voluntariat pentru comunitate." },
+        { id: 64, cat: "S", text: "Să îngrijesc pacienți într-un spital sau o clinică." },
+        { id: 65, cat: "S", text: "Să mediez conflictele dintre colegi sau prieteni." },
+        { id: 66, cat: "S", text: "Să facilitez activități de grup pentru copii sau adolescenți." },
+        { id: 67, cat: "S", text: "Să lucrez direct cu publicul sau cu clienții pentru a le rezolva problemele." },
+        { id: 68, cat: "S", text: "Să apăr drepturile persoanelor vulnerabile sau marginalizate." },
+        { id: 69, cat: "S", text: "Să organizez evenimente caritabile sau de strângere de fonduri." },
+        { id: 70, cat: "S", text: "Să ascult cu empatie, fără a judeca problemele celorlalți." },
+        { id: 71, cat: "S", text: "Să ajut colegii noi să se integreze în echipă sau la locul de muncă." },
+        { id: 72, cat: "S", text: "Să lucrez în echipă mai degrabă decât izolat." },
+        { id: 73, cat: "S", text: "Să facilitez cursuri de dezvoltare personală." },
+        { id: 74, cat: "S", text: "Să ofer îndrumare și mentorat elevilor mai mici." },
+        { id: 75, cat: "S", text: "Să analizez nevoile sociale ale unui grup pentru a le îmbunătăți viața." },
+        { id: 76, cat: "S", text: "Să comunic eficient, cu căldură și deschidere către oameni noi." },
+        { id: 77, cat: "S", text: "Să mă asigur că toată lumea dintr-un grup se simte inclusă și respectată." },
+        { id: 78, cat: "S", text: "Să îi învăț pe alții cum să folosească un anumit software sau echipament." },
+        { id: 79, cat: "S", text: "Să organizez activități recreative sau de teambuilding pentru grupul meu." },
+        { id: 80, cat: "S", text: "Să citesc articole de psihologie despre relațiile umane." },
+
+        // Întreprinzător (E) - 20 intrebari
+        { id: 81, cat: "E", text: "Să inițiez propriile mele afaceri sau proiecte generatoare de profit." },
+        { id: 82, cat: "E", text: "Să negociez contracte sau vânzări." },
+        { id: 83, cat: "E", text: "Să conduc și să motivez o echipă pentru a atinge un obiectiv." },
+        { id: 84, cat: "E", text: "Să susțin discursuri publice pentru a convinge un public larg." },
+        { id: 85, cat: "E", text: "Să creez și să implementez strategii de marketing pentru produse." },
+        { id: 86, cat: "E", text: "Să concurez cu alții și să câștig premii sau recunoaștere." },
+        { id: 87, cat: "E", text: "Să îmi asum riscuri financiare calculate pentru a obține un avantaj." },
+        { id: 88, cat: "E", text: "Să candidez pentru o funcție de conducere (ex. șeful clasei, primar, manager)." },
+        { id: 89, cat: "E", text: "Să gestionez bugete și finanțe la nivel organizațional." },
+        { id: 90, cat: "E", text: "Să reprezint o companie sau o instituție în fața presei." },
+        { id: 91, cat: "E", text: "Să particip la dezbateri și să îmi impun punctul de vedere ferm." },
+        { id: 92, cat: "E", text: "Să întâlnesc constant oameni noi din sfera afacerilor (networking)." },
+        { id: 93, cat: "E", text: "Să iau decizii rapide în situații de presiune." },
+        { id: 94, cat: "E", text: "Să deleg sarcini în mod eficient altor persoane." },
+        { id: 95, cat: "E", text: "Să lucrez într-un mediu corporativ orientat spre succes și promovare." },
+        { id: 96, cat: "E", text: "Să evaluez performanțele altora și să cer rezultate concrete." },
+        { id: 97, cat: "E", text: "Să îmi promovez o idee de afacere în fața unor posibili investitori." },
+        { id: 98, cat: "E", text: "Să negociez prețul unui produs sau al unui serviciu pentru a obține o reducere." },
+        { id: 99, cat: "E", text: "Să preiau inițiativa atunci când grupul nu știe ce decizie să ia." },
+        { id: 100, cat: "E", text: "Să urmăresc știri despre piața financiară, bursă sau antreprenoriat." },
+
+        // Convențional (C) - 20 intrebari
+        { id: 101, cat: "C", text: "Să țin evidența financiară strictă a veniturilor și cheltuielilor." },
+        { id: 102, cat: "C", text: "Să lucrez cu fișiere Excel complexe și baze de date organizate." },
+        { id: 103, cat: "C", text: "Să arhivez documente și să mențin o ordine perfectă în acte." },
+        { id: 104, cat: "C", text: "Să verific texte, documente sau calcule pentru a corecta erori." },
+        { id: 105, cat: "C", text: "Să urmez proceduri, manuale și instrucțiuni clare pas cu pas." },
+        { id: 106, cat: "C", text: "Să fac planificări de orar foarte precise și detaliate." },
+        { id: 107, cat: "C", text: "Să gestionez inventarul sau stocurile dintr-un depozit." },
+        { id: 108, cat: "C", text: "Să lucrez într-un mediu de birou liniștit și structurat." },
+        { id: 109, cat: "C", text: "Să analizez reglementări și legi pentru a mă asigura că sunt respectate." },
+        { id: 110, cat: "C", text: "Să utilizez echipamente de birou (scanere, sisteme de arhivare software)." },
+        { id: 111, cat: "C", text: "Să respect un program de lucru fix și bine delimitat zilnic." },
+        { id: 112, cat: "C", text: "Să redactez rapoarte de activitate clare și standardizate." },
+        { id: 113, cat: "C", text: "Să mențin corespondența oficială (email-uri formale, adrese)." },
+        { id: 114, cat: "C", text: "Să mă asigur că munca mea este 100% corectă din punct de vedere matematic." },
+        { id: 115, cat: "C", text: "Să evit situațiile haotice și să introduc reguli noi pentru eficiență." },
+        { id: 116, cat: "C", text: "Să fiu persoana responsabilă cu verificarea calității la finalul unui proces." },
+        { id: 117, cat: "C", text: "Să organizez informațiile în dosare digitale perfect structurate." },
+        { id: 118, cat: "C", text: "Să redactez procesele-verbale sau rapoartele la o întâlnire formală." },
+        { id: 119, cat: "C", text: "Să respect exact regulamentul interior al unei organizații sau școli." },
+        { id: 120, cat: "C", text: "Să creez liste de sarcini (to-do lists) pe care să le bifez metodic." }
+    ];
+
+    function shuffle(array) {
+        let currentIndex = array.length, randomIndex;
+        while (currentIndex !== 0) {
+            randomIndex = Math.floor(Math.random() * currentIndex);
+            currentIndex--;
+            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+        return array;
+    }
+
+    const questions = shuffle([...rawQuestions]);
+    const container = document.getElementById('questions-container');
+
+    questions.forEach((q, index) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question-card';
+        qDiv.innerHTML = `
+            <div class="question-text">${index + 1}. ${q.text}</div>
+            <div class="scale-text">
+                <span>1 - Deloc</span>
+                <span>2 - Puțin</span>
+                <span>3 - Neutru</span>
+                <span>4 - Mult</span>
+                <span>5 - Total</span>
+            </div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q${q.id}" value="1" required><span>1</span></label>
+                <label class="option-label"><input type="radio" name="q${q.id}" value="2"><span>2</span></label>
+                <label class="option-label"><input type="radio" name="q${q.id}" value="3"><span>3</span></label>
+                <label class="option-label"><input type="radio" name="q${q.id}" value="4"><span>4</span></label>
+                <label class="option-label"><input type="radio" name="q${q.id}" value="5"><span>5</span></label>
+            </div>
+        `;
+        container.appendChild(qDiv);
+    });
+
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // Acum toate categoriile au 20 intrebari (max 100 puncte pe categorie)
+        const scores = { "R": 0, "I": 0, "A": 0, "S": 0, "E": 0, "C": 0 };
+
+        questions.forEach(q => {
+            const selectedValue = document.querySelector(`input[name="q${q.id}"]:checked`).value;
+            scores[q.cat] += parseInt(selectedValue);
+        });
+
+        // Sortam simplu dupa scorul raw
+        const sortedCategories = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+        const top3Codes = [sortedCategories[0][0], sortedCategories[1][0], sortedCategories[2][0]];
+
+        document.getElementById('quiz-section').style.display = 'none';
+        document.getElementById('results').style.display = 'block';
+        window.scrollTo(0, 0);
+
+        document.getElementById('holland-code-display').textContent = top3Codes.join(" - ");
+
+        const resultsContainer = document.getElementById('results-container');
+        resultsContainer.innerHTML = ''; 
+
+        sortedCategories.forEach(item => {
+            const catKey = item[0];
+            const score = item[1]; 
+            
+            const resDiv = document.createElement('div');
+            resDiv.className = 'result-bar-container';
+            resDiv.innerHTML = `
+                <div class="result-title">
+                    <span>${hollandData[catKey].name}</span>
+                    <span>${score} / 100</span>
+                </div>
+                <div class="bar-bg">
+                    <div class="bar-fill" style="width: 0%;" data-target="${score}%">${score}</div>
+                </div>
+            `;
+            resultsContainer.appendChild(resDiv);
+        });
+
+        setTimeout(() => {
+            document.querySelectorAll('.bar-fill').forEach(bar => {
+                bar.style.width = bar.getAttribute('data-target');
+            });
+        }, 100);
+
+        const occupationsContainer = document.getElementById('occupations-container');
+        occupationsContainer.innerHTML = '<h3>Cariere Recomandate</h3><p>Bazat pe primele tale 2 trăsături dominante, iată câteva direcții de carieră potrivite:</p>';
+
+        [sortedCategories[0][0], sortedCategories[1][0]].forEach((catKey, index) => {
+            const jobDiv = document.createElement('div');
+            jobDiv.className = 'job-category';
+            jobDiv.innerHTML = `
+                <h4>Domeniul ${index === 0 ? 'Principal' : 'Secundar'} - ${hollandData[catKey].name}:</h4>
+                <p>${hollandData[catKey].jobs}</p>
+            `;
+            occupationsContainer.appendChild(jobDiv);
+        });
+    });
+</script>
+
+</body>
+</html>
